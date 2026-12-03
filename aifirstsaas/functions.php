@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AIFIRSTSAAS_THEME_VERSION', '1.0.1' );
+define( 'AIFIRSTSAAS_THEME_VERSION', '1.0.2' );
 
 if ( ! function_exists( 'aifirstsaas_setup' ) ) {
 	/**
@@ -239,6 +239,19 @@ function aifirstsaas_logo_mark( $size = 28 ) {
  */
 function aifirstsaas_wordmark() {
 	return '<span class="aifirst-wordmark">AI<span class="aifirst-wm-accent">First</span>SaaS</span>';
+}
+
+/**
+ * Estimated reading time for the current post.
+ *
+ * @since 1.0.2
+ * @return string e.g. "4 min read".
+ */
+function aifirstsaas_read_time() {
+	$words   = str_word_count( wp_strip_all_tags( get_the_content() ) );
+	$minutes = max( 1, (int) ceil( $words / 230 ) );
+	/* translators: %d: number of minutes */
+	return sprintf( _n( '%d min read', '%d min read', $minutes, 'aifirstsaas' ), $minutes );
 }
 
 /**
