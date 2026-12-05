@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AIFIRSTSAAS_THEME_VERSION', '1.0.2' );
+define( 'AIFIRSTSAAS_THEME_VERSION', '1.1.0' );
 
 if ( ! function_exists( 'aifirstsaas_setup' ) ) {
 	/**
@@ -38,6 +38,8 @@ if ( ! function_exists( 'aifirstsaas_setup' ) ) {
 			'flex-height' => true,
 		) );
 		add_theme_support( 'responsive-embeds' );
+
+		add_image_size( 'aifirst-hero', 1200, 400, true );
 
 		register_nav_menus( array(
 			'primary'        => __( 'Primary (header)', 'aifirstsaas' ),
@@ -117,6 +119,16 @@ function aifirstsaas_enqueue_assets() {
 			),
 		)
 	);
+
+	if ( is_singular( 'post' ) ) {
+		wp_enqueue_script(
+			'aifirstsaas-single-post',
+			get_template_directory_uri() . '/assets/js/single-post.js',
+			array(),
+			AIFIRSTSAAS_THEME_VERSION,
+			true
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'aifirstsaas_enqueue_assets' );
 
@@ -283,3 +295,74 @@ function aifirstsaas_footer_menu( $location, $fallback ) {
 	}
 	echo '</ul>';
 }
+
+/**
+ * Related posts query — same primary category, excluding current.
+ *
+ * @since 1.1.0
+ * @param int $post_id Current post ID.
+ * @param int $count   Number of posts to return.
+ * @return WP_Query
+ */
+function aifirstsaas_related_posts( $post_id, $count = 3 ) {
+	$cats = wp_get_post_categories( $post_id, array( 'fields' => 'ids' ) );
+
+	return new WP_Query( array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => $count,
+		'post__not_in'        => array( $post_id ),
+		'category__in'        => $cats,
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	) );
+}
+
+/**
+ * Shortcode: [key_takeaways] … bullet content … [/key_takeaways]
+ *
+ * @since 1.1.0
+ */
+function aifirstsaas_key_takeaways_shortcode( $atts, $content = '' ) {
+	$title = isset( $atts['title'] ) ? $atts['title'] : __( 'Key Takeaways', 'aifirstsaas' );
+
+	return '<div class="aifirst-sp__takeaways">'
+		. '<div class="aifirst-sp__takeaways-title">' . esc_html( $title ) . '</div>'
+		. do_shortcode( wpautop( $content ) )
+		. '</div>';
+}
+add_shortcode( 'key_takeaways', 'aifirstsaas_key_takeaways_shortcode' );
+
+/**
+ * Shortcode: [callout type="info|warning|note"] … [/callout]
+ *
+ * @since 1.1.0
+ */
+function aifirstsaas_callout_shortcode( $atts, $content = '' ) {
+	$type  = isset( $atts['type'] ) ? sanitize_key( $atts['type'] ) : 'info';
+	$valid = array( 'info', 'warning', 'note' );
+	if ( ! in_array( $type, $valid, true ) ) {
+		$type = 'info';
+	}
+
+	return '<div class="aifirst-sp__callout aifirst-sp__callout--' . $type . '">'
+		. do_shortcode( wpautop( $content ) )
+		. '</div>';
+}
+add_shortcode( 'callout', 'aifirstsaas_callout_shortcode' );
+
+/**
+ * Shortcode: [methodology] … collapsed content … [/methodology]
+ *
+ * @since 1.1.0
+ */
+function aifirstsaas_methodology_shortcode( $atts, $content = '' ) {
+	$title = isset( $atts['title'] ) ? $atts['title'] : __( 'Methodology', 'aifirstsaas' );
+
+	return '<details class="aifirst-sp__methodology">'
+		. '<summary>' . esc_html( $title ) . '</summary>'
+		. '<div class="aifirst-sp__methodology-body">'
+		. do_shortcode( wpautop( $content ) )
+		. '</div></details>';
+}
+add_shortcode( 'methodology', 'aifirstsaas_methodology_shortcode' );

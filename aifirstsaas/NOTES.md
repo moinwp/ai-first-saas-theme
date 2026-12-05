@@ -1,6 +1,6 @@
 # AI First SaaS — theme notes
 
-Version 1.0.1. Pairs with `aifirstsaas-directory` plugin v0.8.3.
+Version 1.1.0. Pairs with `aifirstsaas-directory` plugin v0.8.3.
 
 ## What this theme ships
 
@@ -94,6 +94,39 @@ tokens, matching the brand sheet's "Reversed" lockup in dark mode.
 Custom-logo override still works: when a custom logo is uploaded in
 Appearance → Customize, the SVG mark + wordmark are replaced entirely
 by the uploaded image.
+
+## Single post redesign (v1.1.0)
+
+Editorial-quality single blog post template inspired by Ahrefs/WPBeginner
+patterns. What shipped:
+
+- **Hero section** — featured image banner with gradient overlay, or solid
+  `--accent` fallback when no thumbnail. Breadcrumbs (Home / Blog / Category),
+  title (2.75rem), category pill, date, read time, author avatar+name.
+- **Two-column layout** — 220px sticky sidebar + max-720px main column,
+  collapses to single column below 1024px.
+- **Sidebar TOC** — auto-generated from H2/H3 headings in JS, scroll-spy
+  with IntersectionObserver, active-state highlighting. Smooth-scroll links.
+- **Share buttons** — X, LinkedIn, copy-link in sidebar; moves to fixed
+  bottom bar on mobile.
+- **Reading progress bar** — fixed 3px accent bar at top of viewport.
+- **Typography overhaul** for `.aifirst-entry-content` — lead paragraph 1.25rem,
+  body 17px/1.7, H2 1.75rem with top border, H3 1.375rem, lists with breathing
+  room, underlined links, styled blockquotes with blue left border.
+- **Content shortcodes**: `[key_takeaways]` (dark border callout with checkmark
+  bullets), `[callout type="info|warning|note"]` (colored left-border boxes with
+  dark mode overrides), `[methodology]` (collapsed `<details>` section).
+- **Author bio card** — avatar, name, bio text, "View all posts" link.
+- **Related posts** — 3 cards from same category (WP_Query, `aifirstsaas_related_posts()`).
+- **Post navigation** — previous/next cards.
+- **Back-to-top button** — appears after 500px scroll.
+- **Mobile TOC** — inline `<details>` accordion replacing sidebar TOC below 1024px.
+- **Print stylesheet** — hides sidebar, nav, footer, share buttons, progress bar.
+- `aifirst-hero` custom image size (1200×400 hard crop).
+- `single-post.js` — TOC generation, scroll spy, progress bar, share handlers,
+  back-to-top toggle. Conditionally enqueued only on `is_singular('post')`.
+
+New class prefix: `aifirst-sp__*` (replaces old `aifirst-single__*`).
 
 ## Deferred
 
