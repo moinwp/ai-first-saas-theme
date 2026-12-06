@@ -362,6 +362,14 @@ body.has-theme-header-toggle > .aifirst-theme-toggle { display: none; }
 	margin: 0 auto;
 	padding: 32px;
 }
+.aifirst-main > .aifirst-sp,
+.aifirst-main > .aifirst-sp__progress-bar,
+.aifirst-main > .aifirst-sp__share-mobile,
+.aifirst-main > .aifirst-sp__btt {
+	max-width: none;
+	padding: 0;
+	margin: 0;
+}
 
 .aifirst-page-title {
 	font-size: 30px;
@@ -928,6 +936,7 @@ body.has-theme-header-toggle > .aifirst-theme-toggle { display: none; }
 	margin: 1.5em 0;
 }
 .aifirst-entry-content figure { margin: 1.5em 0; }
+.aifirst-entry-content figure img { margin: 0; }
 .aifirst-entry-content figcaption {
 	font-size: 13px;
 	color: var(--sub);
@@ -935,11 +944,22 @@ body.has-theme-header-toggle > .aifirst-theme-toggle { display: none; }
 	margin-top: 8px;
 }
 
+.aifirst-entry-content .wp-block-table,
+.aifirst-entry-content .table-wrap {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	margin: 1.5em 0;
+}
 .aifirst-entry-content table {
 	width: 100%;
 	border-collapse: collapse;
 	margin: 1.5em 0;
 	font-size: 15px;
+	min-width: 480px;
+}
+.aifirst-entry-content .wp-block-table table,
+.aifirst-entry-content .table-wrap table {
+	margin: 0;
 }
 .aifirst-entry-content th,
 .aifirst-entry-content td {
@@ -1024,20 +1044,31 @@ body.has-theme-header-toggle > .aifirst-theme-toggle { display: none; }
 	color: #14532D;
 }
 
-:root[data-theme="dark"] .aifirst-sp__callout--info,
-:root:not([data-theme="light"]) .aifirst-sp__callout--info {
+:root[data-theme="dark"] .aifirst-sp__callout--info {
 	background: rgba(59,130,246,0.1);
 	color: #93C5FD;
 }
-:root[data-theme="dark"] .aifirst-sp__callout--warning,
-:root:not([data-theme="light"]) .aifirst-sp__callout--warning {
+:root[data-theme="dark"] .aifirst-sp__callout--warning {
 	background: rgba(245,158,11,0.1);
 	color: #FCD34D;
 }
-:root[data-theme="dark"] .aifirst-sp__callout--note,
-:root:not([data-theme="light"]) .aifirst-sp__callout--note {
+:root[data-theme="dark"] .aifirst-sp__callout--note {
 	background: rgba(34,197,94,0.1);
 	color: #86EFAC;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .aifirst-sp__callout--info {
+		background: rgba(59,130,246,0.1);
+		color: #93C5FD;
+	}
+	:root:not([data-theme="light"]) .aifirst-sp__callout--warning {
+		background: rgba(245,158,11,0.1);
+		color: #FCD34D;
+	}
+	:root:not([data-theme="light"]) .aifirst-sp__callout--note {
+		background: rgba(34,197,94,0.1);
+		color: #86EFAC;
+	}
 }
 
 /* ---- Shortcode: Methodology ---- */
@@ -1393,7 +1424,7 @@ body.has-theme-header-toggle > .aifirst-theme-toggle { display: none; }
 
 .aifirst-footer-grid {
 	display: grid;
-	grid-template-columns: 2fr 1fr 1fr 1fr;
+	grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
 	gap: 24px;
 }
 .aifirst-footer-col .aifirst-footer-heading {

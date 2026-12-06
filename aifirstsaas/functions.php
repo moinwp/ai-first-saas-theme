@@ -324,7 +324,8 @@ function aifirstsaas_related_posts( $post_id, $count = 3 ) {
  * @since 1.1.0
  */
 function aifirstsaas_key_takeaways_shortcode( $atts, $content = '' ) {
-	$title = isset( $atts['title'] ) ? $atts['title'] : __( 'Key Takeaways', 'aifirstsaas' );
+	$atts  = shortcode_atts( array( 'title' => __( 'Key Takeaways', 'aifirstsaas' ) ), $atts, 'key_takeaways' );
+	$title = $atts['title'];
 
 	return '<div class="aifirst-sp__takeaways">'
 		. '<div class="aifirst-sp__takeaways-title">' . esc_html( $title ) . '</div>'
@@ -339,7 +340,8 @@ add_shortcode( 'key_takeaways', 'aifirstsaas_key_takeaways_shortcode' );
  * @since 1.1.0
  */
 function aifirstsaas_callout_shortcode( $atts, $content = '' ) {
-	$type  = isset( $atts['type'] ) ? sanitize_key( $atts['type'] ) : 'info';
+	$atts  = shortcode_atts( array( 'type' => 'info' ), $atts, 'callout' );
+	$type  = sanitize_key( $atts['type'] );
 	$valid = array( 'info', 'warning', 'note' );
 	if ( ! in_array( $type, $valid, true ) ) {
 		$type = 'info';
@@ -357,7 +359,8 @@ add_shortcode( 'callout', 'aifirstsaas_callout_shortcode' );
  * @since 1.1.0
  */
 function aifirstsaas_methodology_shortcode( $atts, $content = '' ) {
-	$title = isset( $atts['title'] ) ? $atts['title'] : __( 'Methodology', 'aifirstsaas' );
+	$atts  = shortcode_atts( array( 'title' => __( 'Methodology', 'aifirstsaas' ) ), $atts, 'methodology' );
+	$title = $atts['title'];
 
 	return '<details class="aifirst-sp__methodology">'
 		. '<summary>' . esc_html( $title ) . '</summary>'

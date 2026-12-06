@@ -104,6 +104,21 @@
 		}
 	});
 
+	/* ── rAF throttle helper ───────────────────────────────────── */
+	var rafPending = false;
+	var rafCallbacks = [];
+	function onScrollThrottled(fn) {
+		rafCallbacks.push(fn);
+	}
+	window.addEventListener('scroll', function () {
+		if (rafPending) return;
+		rafPending = true;
+		requestAnimationFrame(function () {
+			rafCallbacks.forEach(function (fn) { fn(); });
+			rafPending = false;
+		});
+	}, { passive: true });
+
 	/* ── reading progress bar ──────────────────────────────────── */
 	if (progressFill) {
 		var article = document.querySelector('.aifirst-sp');
@@ -116,7 +131,7 @@
 			var pct = Math.min(100, Math.max(0, (scrolled / total) * 100));
 			progressFill.style.width = pct + '%';
 		}
-		window.addEventListener('scroll', updateProgress, { passive: true });
+		onScrollThrottled(updateProgress);
 		updateProgress();
 	}
 
@@ -156,7 +171,7 @@
 				btt.classList.remove('is-visible');
 			}
 		}
-		window.addEventListener('scroll', toggleBtt, { passive: true });
+		onScrollThrottled(toggleBtt);
 		toggleBtt();
 
 		btt.addEventListener('click', function () {
