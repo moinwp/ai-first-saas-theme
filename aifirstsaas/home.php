@@ -17,19 +17,25 @@ get_header();
 <div class="aifirst-blog-wrap">
 
 	<header class="aifirst-blog-header">
-		<h1 class="aifirst-page-title"><?php esc_html_e( 'Blog', 'aifirstsaas' ); ?></h1>
+		<h1 class="aifirst-page-title"><?php esc_html_e( 'AI First SaaS Blog', 'aifirstsaas' ); ?></h1>
 		<p class="aifirst-blog-subtitle"><?php esc_html_e( 'Insights on AI features, SaaS trends, and product comparisons.', 'aifirstsaas' ); ?></p>
 	</header>
 
 	<?php if ( have_posts() ) : ?>
 
 		<div class="aifirst-blog-grid">
+			<?php $is_first_post = true; ?>
 			<?php while ( have_posts() ) : the_post(); ?>
 				<article id="post-<?php the_ID(); ?>" <?php post_class( 'aifirst-post-card' ); ?>>
 
 					<?php if ( has_post_thumbnail() ) : ?>
 						<a class="aifirst-post-card__thumb" href="<?php the_permalink(); ?>" aria-hidden="true" tabindex="-1">
-							<?php the_post_thumbnail( 'medium_large', array( 'loading' => 'lazy' ) ); ?>
+							<?php
+					$img_attrs = $is_first_post
+						? array( 'loading' => 'eager', 'fetchpriority' => 'high' )
+						: array( 'loading' => 'lazy' );
+					the_post_thumbnail( 'medium_large', $img_attrs );
+					?>
 						</a>
 					<?php else : ?>
 						<a class="aifirst-post-card__thumb aifirst-post-card__thumb--empty" href="<?php the_permalink(); ?>" aria-hidden="true" tabindex="-1">
@@ -61,6 +67,7 @@ get_header();
 					</div>
 
 				</article>
+			<?php $is_first_post = false; ?>
 			<?php endwhile; ?>
 		</div>
 

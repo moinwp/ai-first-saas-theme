@@ -4,7 +4,7 @@ Theme URI:         https://aifirstsaas.com
 Author:            aifirstsaas.com
 Author URI:        https://aifirstsaas.com
 Description:       Classic PHP theme for aifirstsaas.com. Provides the chrome (header, mobile drawer, footer, typography and color tokens) around the AI First SaaS Directory plugin, which ships every content template. Design tokens match the canonical design file so plugin templates render without color overrides.
-Version:           1.1.0
+Version:           1.2.0
 Requires at least: 6.4
 Tested up to:      6.6
 Requires PHP:      8.1
@@ -1591,4 +1591,585 @@ body.has-theme-header-toggle > .aifirst-theme-toggle { display: none; }
 	.aifirst-sp__hero-overlay { background: rgba(0,0,0,0.3); }
 	.aifirst-entry-content a { text-decoration: none; color: var(--text); }
 	.aifirst-entry-content a::after { content: ' (' attr(href) ')'; font-size: 0.85em; color: #666; }
+}
+
+/* -------------------------------------------------------------------------- *
+ * 7. Single tool page (single-aifirst_tool.php)   v1.2.0
+ * -------------------------------------------------------------------------- */
+
+.aifirst-tool__shell {
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 32px;
+}
+
+.aifirst-tool__breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	margin-bottom: 20px;
+}
+.aifirst-tool__breadcrumb a {
+	color: var(--sub);
+	text-decoration: none;
+}
+.aifirst-tool__breadcrumb a:hover { text-decoration: underline; }
+.aifirst-tool__breadcrumb span { color: var(--sub); }
+.aifirst-tool__breadcrumb [aria-current] { font-weight: 600; color: var(--text); }
+
+.aifirst-tool__header {
+	display: flex;
+	gap: 20px;
+	align-items: flex-start;
+	margin-bottom: 36px;
+}
+.aifirst-tool__logo {
+	width: 64px;
+	height: 64px;
+	border-radius: var(--aif-radius-sm);
+	border: 1px solid var(--border);
+	background: var(--card);
+	flex-shrink: 0;
+	object-fit: contain;
+}
+.aifirst-tool__header-text { flex: 1; min-width: 0; }
+.aifirst-tool__title {
+	font-size: 2rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+	color: var(--text);
+	margin: 0 0 10px;
+}
+.aifirst-tool__meta {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	font-size: 13px;
+	color: var(--sub);
+}
+.aifirst-tool__cat-pill {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--accent);
+	background: var(--aif-accent-weak);
+	padding: 4px 10px;
+	border-radius: 6px;
+	text-decoration: none;
+}
+.aifirst-tool__cat-pill:hover { text-decoration: underline; }
+.aifirst-tool__website {
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--accent);
+	text-decoration: none;
+}
+.aifirst-tool__website:hover { text-decoration: underline; }
+.aifirst-tool__verified {
+	font-size: 12.5px;
+	color: var(--sub);
+}
+.aifirst-tool__report-link {
+	font-size: 12px;
+	color: var(--sub);
+	text-decoration: underline;
+	margin-left: 6px;
+}
+.aifirst-tool__report-link:hover { color: var(--accent); }
+
+/* Sections */
+.aifirst-tool__section {
+	margin-bottom: 40px;
+}
+.aifirst-tool__section h2 {
+	font-size: 1.5rem;
+	font-weight: 800;
+	letter-spacing: -0.015em;
+	color: var(--text);
+	margin: 0 0 16px;
+	padding-top: 24px;
+	border-top: 1px solid var(--border);
+}
+.aifirst-tool__section:first-of-type h2 { border-top: none; padding-top: 0; }
+
+/* AI Maturity Score */
+.aifirst-tool__score-display {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.aifirst-tool__score-bar {
+	flex: 1;
+	height: 12px;
+	background: var(--bg2);
+	border-radius: 6px;
+	overflow: hidden;
+	border: 1px solid var(--border);
+}
+.aifirst-tool__score-fill {
+	height: 100%;
+	background: var(--accent);
+	border-radius: 6px;
+	transition: width 0.6s ease;
+}
+.aifirst-tool__score-value {
+	font-size: 28px;
+	font-weight: 800;
+	color: var(--text);
+	flex-shrink: 0;
+}
+.aifirst-tool__score-max {
+	font-size: 16px;
+	font-weight: 500;
+	color: var(--sub);
+}
+
+/* AI Features grid */
+.aifirst-tool__features-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 16px;
+}
+.aifirst-tool__feature-item {
+	padding: 16px;
+	border: 1px solid var(--border);
+	border-radius: var(--aif-radius-sm);
+	background: var(--card);
+}
+.aifirst-tool__feature-item h3 {
+	font-size: 15px;
+	font-weight: 700;
+	margin: 0 0 6px;
+	color: var(--text);
+}
+.aifirst-tool__feature-item h3 a {
+	color: var(--text);
+	text-decoration: none;
+}
+.aifirst-tool__feature-item h3 a:hover { color: var(--accent); }
+.aifirst-tool__feature-desc {
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--sub);
+}
+.aifirst-tool__feature-desc p { margin: 0; }
+
+/* Pricing */
+.aifirst-tool__pricing-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 16px;
+}
+.aifirst-tool__plan-card {
+	padding: 20px;
+	border: 1px solid var(--border);
+	border-radius: var(--aif-radius);
+	background: var(--card);
+}
+.aifirst-tool__plan-card h3 {
+	font-size: 16px;
+	font-weight: 700;
+	margin: 0 0 8px;
+	color: var(--text);
+}
+.aifirst-tool__plan-price {
+	font-size: 14px;
+	color: var(--sub);
+	margin-bottom: 8px;
+}
+.aifirst-tool__plan-ai-badge {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--aif-good);
+	background: rgba(22,163,74,0.1);
+	padding: 3px 8px;
+	border-radius: 4px;
+}
+
+/* Expert Take */
+.aifirst-tool__expert-content {
+	font-size: 15px;
+	line-height: 1.65;
+	color: var(--text);
+}
+.aifirst-tool__expert-content p:last-child { margin-bottom: 0; }
+
+/* FAQ */
+.aifirst-tool__faq-list,
+.aifirst-tax__faq-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+.aifirst-tool__faq-item,
+.aifirst-tax__faq-item {
+	border-bottom: 1px solid var(--border);
+}
+.aifirst-tool__faq-item:first-child,
+.aifirst-tax__faq-item:first-child {
+	border-top: 1px solid var(--border);
+}
+.aifirst-tool__faq-item summary,
+.aifirst-tax__faq-item summary {
+	padding: 16px 0;
+	cursor: pointer;
+	list-style: none;
+}
+.aifirst-tool__faq-item summary::-webkit-details-marker,
+.aifirst-tax__faq-item summary::-webkit-details-marker { display: none; }
+.aifirst-tool__faq-item summary::before,
+.aifirst-tax__faq-item summary::before {
+	content: '▸ ';
+	color: var(--sub);
+	margin-right: 4px;
+}
+.aifirst-tool__faq-item[open] summary::before,
+.aifirst-tax__faq-item[open] summary::before { content: '▾ '; }
+.aifirst-tool__faq-item summary h3,
+.aifirst-tax__faq-item summary h3 {
+	display: inline;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--text);
+}
+.aifirst-tool__faq-answer,
+.aifirst-tax__faq-answer {
+	padding: 0 0 16px 20px;
+	font-size: 15px;
+	line-height: 1.6;
+	color: var(--sub);
+}
+
+/* AI Radar */
+.aifirst-tool__radar-intro {
+	font-size: 14px;
+	color: var(--sub);
+	margin: 0 0 16px;
+}
+.aifirst-tool__radar-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+.aifirst-tool__radar-item {
+	display: flex;
+	gap: 12px;
+	align-items: baseline;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--border);
+	font-size: 14px;
+	color: var(--text);
+}
+.aifirst-tool__radar-item time {
+	flex-shrink: 0;
+	font-size: 12.5px;
+	color: var(--sub);
+	min-width: 90px;
+}
+
+/* Related tools */
+.aifirst-tool__related-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+.aifirst-tool__related-card {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--border);
+	text-decoration: none;
+	color: var(--text);
+}
+.aifirst-tool__related-card:hover { color: var(--accent); text-decoration: none; }
+.aifirst-tool__related-logo {
+	width: 32px;
+	height: 32px;
+	border-radius: 6px;
+	border: 1px solid var(--border);
+	flex-shrink: 0;
+	object-fit: contain;
+}
+.aifirst-tool__related-name {
+	flex: 1;
+	font-size: 15px;
+	font-weight: 600;
+}
+.aifirst-tool__related-score {
+	font-size: 13px;
+	color: var(--sub);
+	font-weight: 500;
+}
+
+/* Comparisons */
+.aifirst-tool__comparisons-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.aifirst-tool__comparison-link {
+	display: inline-block;
+	padding: 8px 16px;
+	border: 1px solid var(--border);
+	border-radius: var(--aif-radius-pill);
+	background: var(--card);
+	color: var(--text);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+	transition: border-color 0.15s, color 0.15s;
+}
+.aifirst-tool__comparison-link:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+	text-decoration: none;
+}
+
+/* -------------------------------------------------------------------------- *
+ * 8. Taxonomy pages (category + feature)   v1.2.0
+ * -------------------------------------------------------------------------- */
+
+.aifirst-tax__shell {
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 32px;
+}
+
+.aifirst-tax__breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	margin-bottom: 20px;
+}
+.aifirst-tax__breadcrumb a { color: var(--sub); text-decoration: none; }
+.aifirst-tax__breadcrumb a:hover { text-decoration: underline; }
+.aifirst-tax__breadcrumb span { color: var(--sub); }
+.aifirst-tax__breadcrumb [aria-current] { font-weight: 600; color: var(--text); }
+
+.aifirst-tax__header { margin-bottom: 32px; }
+.aifirst-tax__title {
+	font-size: 2rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	color: var(--text);
+	margin: 0 0 10px;
+}
+.aifirst-tax__desc {
+	font-size: 15px;
+	line-height: 1.6;
+	color: var(--sub);
+}
+.aifirst-tax__desc p:last-child { margin-bottom: 0; }
+
+.aifirst-tax__intro {
+	font-size: 16px;
+	line-height: 1.7;
+	color: var(--text);
+	margin-bottom: 32px;
+}
+.aifirst-tax__intro p:last-child { margin-bottom: 0; }
+
+.aifirst-tax__section { margin-bottom: 40px; }
+.aifirst-tax__section h2 {
+	font-size: 1.5rem;
+	font-weight: 800;
+	letter-spacing: -0.015em;
+	color: var(--text);
+	margin: 0 0 16px;
+	padding-top: 24px;
+	border-top: 1px solid var(--border);
+}
+
+.aifirst-tax__intelligence-content {
+	font-size: 15px;
+	line-height: 1.65;
+	color: var(--text);
+}
+
+.aifirst-tax__without-intro {
+	font-size: 14px;
+	color: var(--sub);
+	margin: 0 0 16px;
+}
+
+/* Tool cards (shared between category and feature pages) */
+.aifirst-tax__tools-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 12px;
+}
+.aifirst-tax__tool-card {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 16px;
+	border: 1px solid var(--border);
+	border-radius: var(--aif-radius-sm);
+	background: var(--card);
+	text-decoration: none;
+	color: var(--text);
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.aifirst-tax__tool-card:hover {
+	border-color: var(--accent);
+	box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+	text-decoration: none;
+}
+.aifirst-tax__tool-card--muted { opacity: 0.6; }
+.aifirst-tax__tool-card--muted:hover { opacity: 0.85; }
+.aifirst-tax__tool-logo {
+	width: 40px;
+	height: 40px;
+	border-radius: 6px;
+	border: 1px solid var(--border);
+	flex-shrink: 0;
+	object-fit: contain;
+}
+.aifirst-tax__tool-info {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.aifirst-tax__tool-name {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--text);
+}
+.aifirst-tax__tool-score {
+	font-size: 12.5px;
+	color: var(--sub);
+}
+
+/* -------------------------------------------------------------------------- *
+ * 9. Archive pages (tools, compare)   v1.2.0
+ * -------------------------------------------------------------------------- */
+
+.aifirst-archive__shell {
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 32px;
+}
+
+.aifirst-archive__breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	margin-bottom: 20px;
+}
+.aifirst-archive__breadcrumb a { color: var(--sub); text-decoration: none; }
+.aifirst-archive__breadcrumb a:hover { text-decoration: underline; }
+.aifirst-archive__breadcrumb span { color: var(--sub); }
+.aifirst-archive__breadcrumb [aria-current] { font-weight: 600; color: var(--text); }
+
+.aifirst-archive__header { margin-bottom: 32px; }
+.aifirst-archive__title {
+	font-size: 2rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	color: var(--text);
+	margin: 0 0 10px;
+}
+.aifirst-archive__intro {
+	font-size: 15px;
+	line-height: 1.6;
+	color: var(--sub);
+	margin: 0;
+	max-width: 720px;
+}
+
+.aifirst-archive__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: 12px;
+}
+.aifirst-archive__tool-card {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 16px;
+	border: 1px solid var(--border);
+	border-radius: var(--aif-radius-sm);
+	background: var(--card);
+	text-decoration: none;
+	color: var(--text);
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.aifirst-archive__tool-card:hover {
+	border-color: var(--accent);
+	box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+	text-decoration: none;
+}
+.aifirst-archive__tool-logo {
+	width: 40px;
+	height: 40px;
+	border-radius: 6px;
+	border: 1px solid var(--border);
+	flex-shrink: 0;
+	object-fit: contain;
+}
+.aifirst-archive__tool-info {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.aifirst-archive__tool-name {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--text);
+}
+.aifirst-archive__tool-cat {
+	font-size: 12px;
+	color: var(--sub);
+}
+.aifirst-archive__tool-score {
+	font-size: 20px;
+	font-weight: 800;
+	color: var(--accent);
+	flex-shrink: 0;
+}
+
+/* -------------------------------------------------------------------------- *
+ * 10. Responsive — tool, taxonomy, archive pages   v1.2.0
+ * -------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+	.aifirst-tool__shell,
+	.aifirst-tax__shell,
+	.aifirst-archive__shell { padding: 20px 16px; }
+
+	.aifirst-tool__header { flex-direction: column; gap: 12px; }
+	.aifirst-tool__logo { width: 48px; height: 48px; }
+	.aifirst-tool__title,
+	.aifirst-tax__title,
+	.aifirst-archive__title { font-size: 1.5rem; }
+
+	.aifirst-tool__features-grid { grid-template-columns: 1fr; }
+	.aifirst-tool__pricing-grid { grid-template-columns: 1fr; }
+	.aifirst-tax__tools-grid { grid-template-columns: 1fr; }
+	.aifirst-archive__grid { grid-template-columns: 1fr; }
+
+	.aifirst-tool__section h2,
+	.aifirst-tax__section h2 { font-size: 1.25rem; }
+}
+
+/* Override main wrap padding for full-width template layouts */
+.aifirst-main > .aifirst-tool,
+.aifirst-main > .aifirst-tax,
+.aifirst-main > .aifirst-archive {
+	max-width: none;
+	padding: 0;
+	margin: 0;
 }

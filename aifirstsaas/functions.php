@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AIFIRSTSAAS_THEME_VERSION', '1.1.0' );
+define( 'AIFIRSTSAAS_THEME_VERSION', '1.2.0' );
 
 if ( ! function_exists( 'aifirstsaas_setup' ) ) {
 	/**
@@ -369,3 +369,162 @@ function aifirstsaas_methodology_shortcode( $atts, $content = '' ) {
 		. '</div></details>';
 }
 add_shortcode( 'methodology', 'aifirstsaas_methodology_shortcode' );
+
+/**
+ * Related tools in the same primary category, ordered by maturity score.
+ *
+ * @since 1.2.0
+ * @param int          $tool_id     Current tool post ID.
+ * @param WP_Term|null $primary_cat Primary aifirst_category term.
+ * @param int          $count       Number of tools to return.
+ * @return WP_Query|null
+ */
+function aifirstsaas_related_tools( $tool_id, $primary_cat = null, $count = 5 ) {
+	if ( ! $primary_cat || is_wp_error( $primary_cat ) ) {
+		return null;
+	}
+
+	return new WP_Query( array(
+		'post_type'      => 'aifirst_tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => $count,
+		'post__not_in'   => array( $tool_id ),
+		'tax_query'      => array( array(
+			'taxonomy' => 'aifirst_category',
+			'field'    => 'term_id',
+			'terms'    => $primary_cat->term_id,
+		) ),
+		'meta_key'       => '_aifirst_maturity_score',
+		'orderby'        => 'meta_value_num',
+		'order'          => 'DESC',
+		'no_found_rows'  => true,
+	) );
+}
+
+/**
+ * Comparison pages where a given tool appears.
+ *
+ * Searches aifirst_comparison posts whose meta references this tool.
+ * Returns an array of post IDs.
+ *
+ * @since 1.2.0
+ * @param int $tool_id Tool post ID.
+ * @return int[]
+ */
+function aifirstsaas_tool_comparisons( $tool_id ) {
+	$query = new WP_Query( array(
+		'post_type'      => 'aifirst_comparison',
+		'post_status'    => 'publish',
+		'posts_per_page' => 20,
+		'fields'         => 'ids',
+		'meta_query'     => array(
+			'relation' => 'OR',
+			array(
+				'key'   => '_aifirst_compare_tool_a',
+				'value' => $tool_id,
+			),
+			array(
+				'key'   => '_aifirst_compare_tool_b',
+				'value' => $tool_id,
+			),
+		),
+		'no_found_rows'  => true,
+	) );
+
+	return $query->posts;
+}
+
+/**
+ * Preconnect and dns-prefetch hints for third-party hosts (B8).
+ *
+ * @since 1.2.0
+ * @return void
+ */
+function aifirstsaas_resource_hints() {
+	echo '<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>' . "\n";
+	echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+	echo '<link rel="dns-prefetch" href="https://www.googletagmanager.com">' . "\n";
+	echo '<link rel="dns-prefetch" href="https://www.google-analytics.com">' . "\n";
+}
+add_action( 'wp_head', 'aifirstsaas_resource_hints', 2 );
+
+/**
+ * Add crossorigin to Google Fonts link tag (B10).
+ *
+ * The URL already includes display=swap. This adds the crossorigin
+ * attribute so the preconnect hint is effective.
+ *
+ * @since 1.2.0
+ * @param string $tag    Link tag.
+ * @param string $handle Style handle.
+ * @return string
+ */
+function aifirstsaas_fonts_crossorigin( $tag, $handle ) {
+	if ( 'aifirst-inter' === $handle && false === strpos( $tag, 'crossorigin' ) ) {
+		$tag = str_replace( "media='all'", "media='all' crossorigin", $tag );
+	}
+	return $tag;
+}
+add_filter( 'style_loader_tag', 'aifirstsaas_fonts_crossorigin', 10, 2 );
+
+/**
+ * Custom archive titles for SEO (B12).
+ *
+ * @since 1.2.0
+ * @return string
+ */
+function aifirstsaas_archive_title() {
+	if ( is_post_type_archive( 'aifirst_tool' ) ) {
+		$count = wp_count_posts( 'aifirst_tool' );
+		$total = isset( $count->publish ) ? (int) $count->publish : 0;
+		return sprintf(
+			/* translators: %d: number of tracked tools */
+			__( 'All AI-First SaaS Tools (%d Tracked)', 'aifirstsaas' ),
+			$total
+		);
+	}
+
+	if ( is_post_type_archive( 'aifirst_comparison' ) ) {
+		return __( 'Compare AI Features Across SaaS Tools', 'aifirstsaas' );
+	}
+
+	return wp_strip_all_tags( get_the_archive_title() );
+}
+
+/**
+ * Tools that do NOT have a given feature.
+ *
+ * Returns aifirst_tool posts that are not tagged with the given
+ * aifirst_feature term. Capped at 20 results.
+ *
+ * @since 1.2.0
+ * @param int $feature_term_id Feature term ID.
+ * @return WP_Query|null
+ */
+function aifirstsaas_tools_without_feature( $feature_term_id ) {
+	$with_ids = get_posts( array(
+		'post_type'      => 'aifirst_tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => 200,
+		'fields'         => 'ids',
+		'tax_query'      => array( array(
+			'taxonomy' => 'aifirst_feature',
+			'field'    => 'term_id',
+			'terms'    => $feature_term_id,
+		) ),
+	) );
+
+	if ( empty( $with_ids ) ) {
+		$with_ids = array( 0 );
+	}
+
+	return new WP_Query( array(
+		'post_type'      => 'aifirst_tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => 20,
+		'post__not_in'   => $with_ids,
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+		'no_found_rows'  => true,
+	) );
+}

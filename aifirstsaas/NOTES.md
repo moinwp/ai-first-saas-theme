@@ -128,6 +128,100 @@ patterns. What shipped:
 
 New class prefix: `aifirst-sp__*` (replaces old `aifirst-single__*`).
 
+## SEO & content structure overhaul (v1.2.0)
+
+New theme templates that override the plugin's default rendering for
+proper heading hierarchy, internal linking, and taxonomy page SEO.
+
+### New files
+
+- `single-aifirst_tool.php` — single tool template with correct H1→H2→H3
+  hierarchy: AI Maturity Score, AI Features Overview (H3 per feature),
+  Plans & Pricing, Expert Take, FAQ (details/summary with H3 per Q), AI
+  Radar, Related Tools, Compared With. "Report a change" moved from H2 to
+  a small utility link beside "Last verified" timestamp. Logo images use
+  `alt="{Tool Name} logo"`. (B1, B2, B3, B14)
+- `taxonomy-aifirst_category.php` — H1 "{Category Name} AI Features",
+  H2 "Category Intelligence" (from term meta), H2 "Tools in {Category}",
+  H2 "Frequently Asked Questions" (from term meta). (B4)
+- `taxonomy-aifirst_feature.php` — H1, intro paragraph (from term meta),
+  H2 "Tools that have {Feature}", H2 "Tools that do not have it yet"
+  (real query, not just "not listed"), H2 FAQ. (B5)
+- `archive-aifirst_tool.php` — H1 "All AI-First SaaS Tools (N Tracked)"
+  with dynamic count, intro paragraph, tool cards with lazy-loaded logos.
+  (B6, B11, B12)
+
+### Template changes
+
+- `home.php` — H1 changed to "AI First SaaS Blog" (B12). First post
+  thumbnail uses `fetchpriority="high"` + `loading="eager"` (B7).
+- `index.php` — Archive H1 uses `aifirstsaas_archive_title()` for
+  SEO-aware titles on tools and compare archives (B12).
+- `header.php` — Preconnect/dns-prefetch hints added via wp_head hook (B8).
+
+### functions.php additions
+
+- `aifirstsaas_related_tools()` — same-category tools ordered by
+  maturity score descending (B14).
+- `aifirstsaas_tool_comparisons()` — comparison pages referencing a
+  given tool (B14).
+- `aifirstsaas_tools_without_feature()` — tools NOT tagged with a
+  given feature term (B5).
+- `aifirstsaas_archive_title()` — SEO-aware archive H1 titles (B12).
+- `aifirstsaas_resource_hints()` — preconnect for Google Fonts,
+  dns-prefetch for GTM/GA (B8).
+- `aifirstsaas_fonts_crossorigin()` — adds crossorigin to Google Fonts
+  link tag (B10).
+
+### CSS additions
+
+- Section 7: `.aifirst-tool__*` — single tool page styles (header, score
+  bar, features grid, pricing cards, FAQ accordion, radar list, related
+  tools, comparison pills).
+- Section 8: `.aifirst-tax__*` — taxonomy page styles (breadcrumb, tool
+  cards grid, intelligence section, FAQ, muted cards for missing features).
+- Section 9: `.aifirst-archive__*` — archive page styles (tool card grid,
+  score badge, category label).
+- Section 10: responsive overrides for all new templates at 767px.
+- Main wrap override for `.aifirst-tool`, `.aifirst-tax`, `.aifirst-archive`.
+
+### Term meta fields needed from the plugin
+
+The theme templates use `get_term_meta()` with graceful fallbacks (empty
+values render nothing). The plugin session needs to register and populate:
+
+| Term meta key                     | Taxonomy          | Description                        |
+|-----------------------------------|-------------------|------------------------------------|
+| `aifirst_category_intelligence`   | aifirst_category  | 4-5 editorial sentences            |
+| `aifirst_category_faq`            | aifirst_category  | Array of {question, answer} pairs  |
+| `aifirst_feature_intro`           | aifirst_feature   | ~150-word intro paragraph          |
+| `aifirst_feature_faq`             | aifirst_feature   | Array of {question, answer} pairs  |
+
+### Post meta keys expected (aifirst_tool CPT)
+
+| Meta key                      | Type     | Description                           |
+|-------------------------------|----------|---------------------------------------|
+| `_aifirst_maturity_score`     | int      | AI maturity score 0-100               |
+| `_aifirst_logo_url`           | string   | URL to tool logo image                |
+| `_aifirst_website`            | string   | Tool website URL                      |
+| `_aifirst_pricing`            | mixed    | Pricing data (string or array)        |
+| `_aifirst_expert_take`        | string   | Expert analysis HTML                  |
+| `_aifirst_faq`                | array    | Array of {question, answer} pairs     |
+| `_aifirst_last_verified`      | string   | Date string                           |
+| `_aifirst_report_url`         | string   | URL for change reports                |
+| `_aifirst_radar_tool`         | int      | Tool ID (on aifirst_radar posts)      |
+| `_aifirst_compare_tool_a`     | int      | Tool ID (on aifirst_comparison posts) |
+| `_aifirst_compare_tool_b`     | int      | Tool ID (on aifirst_comparison posts) |
+
+### Not done (deferred or out of scope)
+
+- **B9** (Critical CSS inlining) — deferred pending PageSpeed Insights
+  check (site unreachable from this environment). Only needed if LCP
+  metric is poor.
+- **B13** (Breadcrumb JSON-LD) — plugin session (A12) is adding
+  BreadcrumbList schema plugin-side. Theme breadcrumb HTML is in place
+  as a fallback anchor.
+
 ## Deferred
 
 - Translation `.pot` is not included (text-domain is loaded; add a

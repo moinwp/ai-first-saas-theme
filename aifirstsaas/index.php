@@ -21,11 +21,11 @@ get_header();
 
 	<?php if ( is_home() && ! is_front_page() ) : ?>
 		<header class="aifirst-archive-header">
-			<h1 class="aifirst-page-title"><?php single_post_title(); ?></h1>
+			<h1 class="aifirst-page-title"><?php esc_html_e( 'AI First SaaS Blog', 'aifirstsaas' ); ?></h1>
 		</header>
 	<?php elseif ( is_archive() ) : ?>
 		<header class="aifirst-archive-header">
-			<h1 class="aifirst-page-title"><?php the_archive_title(); ?></h1>
+			<h1 class="aifirst-page-title"><?php echo esc_html( aifirstsaas_archive_title() ); ?></h1>
 			<?php the_archive_description( '<div class="aifirst-entry">', '</div>' ); ?>
 		</header>
 	<?php endif; ?>
