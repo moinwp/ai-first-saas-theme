@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AIFIRSTSAAS_THEME_VERSION', '1.3.0' );
+define( 'AIFIRSTSAAS_THEME_VERSION', '1.3.1' );
 
 if ( ! function_exists( 'aifirstsaas_setup' ) ) {
 	/**
@@ -183,7 +183,7 @@ function aifirstsaas_default_primary_nav() {
 		'categories' => array( 'label' => __( 'Categories', 'aifirstsaas' ), 'url' => home_url( '/categories/' ) ),
 		'features'   => array( 'label' => __( 'AI Features', 'aifirstsaas' ), 'url' => home_url( '/ai-features/' ) ),
 		'compare'    => array( 'label' => __( 'Compare', 'aifirstsaas' ),    'url' => home_url( '/compare/' ) ),
-		'radar'      => array( 'label' => __( 'Radar', 'aifirstsaas' ),      'url' => home_url( '/changelog/' ) ),
+		'radar'      => array( 'label' => __( 'Radar', 'aifirstsaas' ),      'url' => home_url( '/ai-radar/' ) ),
 		'blog'       => array( 'label' => __( 'Blog', 'aifirstsaas' ),       'url' => home_url( '/blog/' ) ),
 		'submit'     => array( 'label' => __( 'Submit', 'aifirstsaas' ),     'url' => home_url( '/submit/' ) ),
 	);

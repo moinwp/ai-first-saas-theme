@@ -53,7 +53,7 @@ defined( 'ABSPATH' ) || exit;
 			<div class="aifirst-footer-col">
 				<h2 class="aifirst-footer-heading"><?php esc_html_e( 'Learn', 'aifirstsaas' ); ?></h2>
 				<?php aifirstsaas_footer_menu( 'footer-learn', array(
-					array( 'label' => __( 'Radar', 'aifirstsaas' ), 'url' => home_url( '/changelog/' ) ),
+					array( 'label' => __( 'Radar', 'aifirstsaas' ), 'url' => home_url( '/ai-radar/' ) ),
 					array( 'label' => __( 'Blog', 'aifirstsaas' ),  'url' => home_url( '/blog/' ) ),
 					array( 'label' => __( 'FAQ', 'aifirstsaas' ),   'url' => home_url( '/faq/' ) ),
 				) ); ?>

@@ -1,6 +1,6 @@
 # AI First SaaS — theme notes
 
-Version 1.3.0. Pairs with `aifirstsaas-directory` plugin v0.8.3.
+Version 1.3.1. Pairs with `aifirstsaas-directory` plugin v0.8.3.
 
 ## What this theme ships
 
@@ -269,6 +269,22 @@ Each card: icon (28×28 SVG) + visible label. 48px minimum touch target.
 `.aifirst-follow__link`, `.aifirst-follow__icon`, `.aifirst-follow__label`.
 Flexbox layout, centered, responsive wrap. Hover state matches existing
 `.aifirst-social` (accent color + border). 48×48px minimum link area.
+
+## Template path fix + Radar URL (v1.3.1)
+
+Moved the four SEO override templates into `aifirst/` subfolder so the
+plugin's `template_include` dispatcher finds them:
+
+- `aifirst/single-aifirst_tool.php`
+- `aifirst/taxonomy-aifirst_category.php`
+- `aifirst/taxonomy-aifirst_feature.php`
+- `aifirst/archive-aifirst_tool.php`
+
+The plugin looks for theme overrides at `<theme>/aifirst/<filename>`, not
+at theme root.
+
+Also fixed stale Radar URL: `/changelog/` → `/ai-radar/` in both
+`functions.php` (primary nav fallback) and `footer.php` (Learn column).
 
 ## Deferred
 
