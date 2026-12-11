@@ -45,7 +45,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php aifirstsaas_footer_menu( 'footer-explore', array(
 					array( 'label' => __( 'Tools', 'aifirstsaas' ),      'url' => home_url( '/tools/' ) ),
 					array( 'label' => __( 'Categories', 'aifirstsaas' ), 'url' => home_url( '/categories/' ) ),
-					array( 'label' => __( 'Features', 'aifirstsaas' ),   'url' => home_url( '/features/' ) ),
+					array( 'label' => __( 'AI Features', 'aifirstsaas' ), 'url' => home_url( '/ai-features/' ) ),
 					array( 'label' => __( 'Compare', 'aifirstsaas' ),    'url' => home_url( '/compare/' ) ),
 				) ); ?>
 			</div>

@@ -36,7 +36,7 @@ if ( ! is_array( $faq_items ) ) {
 		<nav class="aifirst-tax__breadcrumb" aria-label="<?php esc_attr_e( 'Breadcrumb', 'aifirstsaas' ); ?>">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'aifirstsaas' ); ?></a>
 			<span aria-hidden="true">/</span>
-			<a href="<?php echo esc_url( home_url( '/features/' ) ); ?>"><?php esc_html_e( 'Features', 'aifirstsaas' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/ai-features/' ) ); ?>"><?php esc_html_e( 'AI Features', 'aifirstsaas' ); ?></a>
 			<span aria-hidden="true">/</span>
 			<span aria-current="page"><?php echo esc_html( $term_name ); ?></span>
 		</nav>
