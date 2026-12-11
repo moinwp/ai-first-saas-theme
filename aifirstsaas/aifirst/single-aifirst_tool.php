@@ -2,6 +2,9 @@
 /**
  * Single tool page template.
  *
+ * Compatible with: aifirstsaas-directory >= 0.8.3, < 1.0.0
+ * Theme version:   1.4.0
+ *
  * Overrides the plugin's default single-aifirst_tool template to fix
  * heading hierarchy (B1), FAQ markup (B2), logo alt text (B3), and
  * add Related Tools / Comparison links (B14).

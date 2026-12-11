@@ -2,6 +2,9 @@
 /**
  * Feature taxonomy archive template.
  *
+ * Compatible with: aifirstsaas-directory >= 0.8.3, < 1.0.0
+ * Theme version:   1.4.0
+ *
  * Renders the aifirst_feature taxonomy pages with intro, tools that
  * have the feature, tools that don't, and FAQ (B5).
  *

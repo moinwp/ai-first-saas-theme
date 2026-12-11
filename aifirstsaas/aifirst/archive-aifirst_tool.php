@@ -2,6 +2,9 @@
 /**
  * Tools archive template.
  *
+ * Compatible with: aifirstsaas-directory >= 0.8.3, < 1.0.0
+ * Theme version:   1.4.0
+ *
  * Overrides the plugin's tool archive with proper H1 (B12), intro
  * content (B6), logo alt text (B3), and lazy-loaded favicons (B11).
  *

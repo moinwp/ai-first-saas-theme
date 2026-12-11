@@ -1,6 +1,6 @@
 # AI First SaaS — theme notes
 
-Version 1.3.1. Pairs with `aifirstsaas-directory` plugin v0.8.3.
+Version 1.4.0. Pairs with `aifirstsaas-directory` plugin v0.8.3.
 
 ## What this theme ships
 
@@ -285,6 +285,82 @@ at theme root.
 
 Also fixed stale Radar URL: `/changelog/` → `/ai-radar/` in both
 `functions.php` (primary nav fallback) and `footer.php` (Learn column).
+
+## Template health checks (v1.4.0)
+
+Defensive checks so template location and version-compatibility issues
+surface immediately instead of silently failing.
+
+### Template override convention
+
+The plugin's `template_include` dispatcher loads theme overrides from
+`<theme>/aifirst/<filename>`, **not** from the theme root. All four
+override templates live in `aifirst/`:
+
+- `aifirst/single-aifirst_tool.php`
+- `aifirst/taxonomy-aifirst_category.php`
+- `aifirst/taxonomy-aifirst_feature.php`
+- `aifirst/archive-aifirst_tool.php`
+
+### Admin notice: misplaced templates
+
+`aifirstsaas_validate_template_overrides()` runs on `admin_notices` and
+globs for `single-aifirst_*.php`, `taxonomy-aifirst_*.php`,
+`archive-aifirst_*.php` at the theme root. If any are found, a
+non-dismissible error notice lists the filenames and says they must be
+moved into the `aifirst/` subfolder.
+
+### Template loading indicator
+
+`aifirstsaas_template_indicator()` hooks into `wp_footer` at priority
+999 and prints an HTML comment:
+`<!-- AIFirst Theme: rendered via aifirstsaas/aifirst/single-aifirst_tool.php -->`
+
+View-source on any page shows which template actually rendered it.
+
+### Template DocBlock version convention
+
+Each override file declares plugin compatibility in its DocBlock:
+
+```
+ * Compatible with: aifirstsaas-directory >= 0.8.3, < 1.0.0
+ * Theme version:   1.4.0
+```
+
+`aifirstsaas_check_template_compat()` reads these via `get_file_data()`,
+parses the version constraints, and compares against the active plugin
+version (`AIFIRST_DIRECTORY_VERSION`). `aifirstsaas_check_template_versions()`
+shows a warning admin notice when any constraint fails.
+
+### Customizer: Theme Health
+
+Appearance > Customize > AI First SaaS: Theme Health. Three diagnostic
+items with green/red indicators:
+
+- **Companion Plugin** — active + version, or "not active" warning.
+- **Template Overrides** — per-file status: OK in `aifirst/`, misplaced
+  at root, or missing.
+- **Version Compatibility** — passes when all DocBlock constraints match
+  the active plugin version.
+
+Uses `AIFirstSaaS_Health_Control` (extends `WP_Customize_Control`) for
+read-only HTML display.
+
+### functions.php additions
+
+- `aifirstsaas_expected_overrides()` — returns the list of expected
+  override filenames.
+- `aifirstsaas_validate_template_overrides()` — admin notice for
+  misplaced files. Hooked to `admin_notices`.
+- `aifirstsaas_check_template_compat()` — returns warning strings for
+  DocBlock version mismatches.
+- `aifirstsaas_check_template_versions()` — admin notice for version
+  mismatches. Hooked to `admin_notices`.
+- `aifirstsaas_template_indicator()` — HTML comment with template path.
+  Hooked to `wp_footer` at priority 999.
+- `AIFirstSaaS_Health_Control` — custom Customizer control.
+- `aifirstsaas_customizer_health()` — registers the Theme Health
+  Customizer section. Hooked to `customize_register`.
 
 ## Deferred
 

@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AIFIRSTSAAS_THEME_VERSION', '1.3.1' );
+define( 'AIFIRSTSAAS_THEME_VERSION', '1.4.0' );
 
 if ( ! function_exists( 'aifirstsaas_setup' ) ) {
 	/**
@@ -665,3 +665,274 @@ function aifirstsaas_tools_without_feature( $feature_term_id ) {
 		'no_found_rows'  => true,
 	) );
 }
+
+/* -------------------------------------------------------------------------- *
+ * Template override health checks (v1.4.0)
+ * -------------------------------------------------------------------------- */
+
+/**
+ * List of template overrides that belong in the aifirst/ subfolder.
+ *
+ * @since 1.4.0
+ * @return string[]
+ */
+function aifirstsaas_expected_overrides() {
+	return array(
+		'single-aifirst_tool.php',
+		'taxonomy-aifirst_category.php',
+		'taxonomy-aifirst_feature.php',
+		'archive-aifirst_tool.php',
+	);
+}
+
+/**
+ * Admin notice: warn if template overrides sit at theme root instead of aifirst/.
+ *
+ * @since 1.4.0
+ * @return void
+ */
+function aifirstsaas_validate_template_overrides() {
+	$theme_dir = get_template_directory();
+	$patterns  = array( 'single-aifirst_*.php', 'taxonomy-aifirst_*.php', 'archive-aifirst_*.php' );
+	$misplaced = array();
+
+	foreach ( $patterns as $pattern ) {
+		foreach ( glob( $theme_dir . '/' . $pattern ) as $file ) {
+			$misplaced[] = basename( $file );
+		}
+	}
+
+	if ( empty( $misplaced ) ) {
+		return;
+	}
+
+	printf(
+		'<div class="notice notice-error"><p><strong>%s</strong> %s</p><p><code>%s</code></p></div>',
+		esc_html__( 'AI First SaaS Theme:', 'aifirstsaas' ),
+		esc_html__( 'Template override files found at theme root. The plugin loads overrides from the aifirst/ subfolder. Files at root will NOT be used. Please move these files into the aifirst/ subfolder:', 'aifirstsaas' ),
+		esc_html( implode( ', ', $misplaced ) )
+	);
+}
+add_action( 'admin_notices', 'aifirstsaas_validate_template_overrides' );
+
+/**
+ * Parse "Compatible with" DocBlock headers from template overrides and
+ * check each constraint against the active plugin version.
+ *
+ * @since 1.4.0
+ * @return string[] Warning strings for templates whose constraints fail.
+ */
+function aifirstsaas_check_template_compat() {
+	if ( ! defined( 'AIFIRST_DIRECTORY_VERSION' ) ) {
+		return array();
+	}
+
+	$plugin_ver = AIFIRST_DIRECTORY_VERSION;
+	$theme_dir  = get_template_directory();
+	$warnings   = array();
+
+	foreach ( aifirstsaas_expected_overrides() as $file ) {
+		$path = $theme_dir . '/aifirst/' . $file;
+		if ( ! file_exists( $path ) ) {
+			continue;
+		}
+
+		$data = get_file_data( $path, array( 'compatible_with' => 'Compatible with' ) );
+		if ( empty( $data['compatible_with'] ) ) {
+			continue;
+		}
+
+		$compat = preg_replace( '/^[a-z0-9_-]+\s+/i', '', $data['compatible_with'] );
+		$ok     = true;
+
+		foreach ( array_map( 'trim', explode( ',', $compat ) ) as $constraint ) {
+			if ( preg_match( '/^([><=!]+)\s*(.+)$/', $constraint, $m ) ) {
+				if ( ! version_compare( $plugin_ver, trim( $m[2] ), $m[1] ) ) {
+					$ok = false;
+					break;
+				}
+			}
+		}
+
+		if ( ! $ok ) {
+			$warnings[] = $file . ' (expects ' . $data['compatible_with'] . ')';
+		}
+	}
+
+	return $warnings;
+}
+
+/**
+ * Admin notice: warn when template DocBlock compatibility constraints
+ * don't match the active plugin version.
+ *
+ * @since 1.4.0
+ * @return void
+ */
+function aifirstsaas_check_template_versions() {
+	$warnings = aifirstsaas_check_template_compat();
+	if ( empty( $warnings ) ) {
+		return;
+	}
+
+	$plugin_ver = defined( 'AIFIRST_DIRECTORY_VERSION' ) ? AIFIRST_DIRECTORY_VERSION : '?';
+
+	printf(
+		'<div class="notice notice-warning"><p><strong>%s</strong> %s (v%s):</p><ul style="list-style:disc;margin-left:20px">%s</ul></div>',
+		esc_html__( 'AI First SaaS Theme:', 'aifirstsaas' ),
+		esc_html__( 'Template overrides may be incompatible with the active plugin version', 'aifirstsaas' ),
+		esc_html( $plugin_ver ),
+		implode( '', array_map( function ( $w ) {
+			return '<li>' . esc_html( $w ) . '</li>';
+		}, $warnings ) )
+	);
+}
+add_action( 'admin_notices', 'aifirstsaas_check_template_versions' );
+
+/**
+ * HTML comment identifying which template file rendered the current page.
+ *
+ * @since 1.4.0
+ * @return void
+ */
+function aifirstsaas_template_indicator() {
+	global $template;
+	if ( empty( $template ) ) {
+		return;
+	}
+	$theme_dir = get_template_directory();
+	$relative  = str_starts_with( $template, $theme_dir )
+		? basename( $theme_dir ) . substr( $template, strlen( $theme_dir ) )
+		: $template;
+	printf( "\n<!-- AIFirst Theme: rendered via %s -->\n", esc_html( $relative ) );
+}
+add_action( 'wp_footer', 'aifirstsaas_template_indicator', 999 );
+
+/**
+ * Custom Customizer control that renders read-only diagnostic HTML.
+ *
+ * @since 1.4.0
+ */
+if ( class_exists( 'WP_Customize_Control' ) ) {
+	class AIFirstSaaS_Health_Control extends WP_Customize_Control {
+		public $type = 'aifirstsaas_health_info';
+
+		public function render_content() {
+			if ( ! empty( $this->label ) ) {
+				printf( '<span class="customize-control-title">%s</span>', esc_html( $this->label ) );
+			}
+			if ( ! empty( $this->description ) ) {
+				printf( '<div class="description customize-control-description">%s</div>', $this->description );
+			}
+		}
+	}
+}
+
+/**
+ * Register Customizer section: AI First SaaS — Theme Health.
+ *
+ * Shows live diagnostics: plugin version, template override status,
+ * version compatibility.
+ *
+ * @since 1.4.0
+ * @param WP_Customize_Manager $wp_customize Customizer instance.
+ * @return void
+ */
+function aifirstsaas_customizer_health( $wp_customize ) {
+	$wp_customize->add_section( 'aifirstsaas_health', array(
+		'title'    => __( 'AI First SaaS: Theme Health', 'aifirstsaas' ),
+		'priority' => 200,
+	) );
+
+	$theme_dir     = get_template_directory();
+	$plugin_active = defined( 'AIFIRST_DIRECTORY_VERSION' );
+	$plugin_ver    = $plugin_active ? AIFIRST_DIRECTORY_VERSION : '';
+
+	// --- 1. Companion plugin ------------------------------------------------
+	if ( $plugin_active ) {
+		$plugin_html = sprintf(
+			'<span style="color:#16a34a">&#10003;</span> Active &mdash; v%s',
+			esc_html( $plugin_ver )
+		);
+	} else {
+		$plugin_html = '<span style="color:#dc2626">&#10007;</span> '
+			. esc_html__( 'Not active. Install and activate the AI First SaaS Directory plugin.', 'aifirstsaas' );
+	}
+
+	$wp_customize->add_setting( 'aifirstsaas_health_plugin', array(
+		'default'           => '',
+		'sanitize_callback' => 'sanitize_text_field',
+	) );
+	$wp_customize->add_control( new AIFirstSaaS_Health_Control(
+		$wp_customize,
+		'aifirstsaas_health_plugin',
+		array(
+			'label'       => __( 'Companion Plugin', 'aifirstsaas' ),
+			'description' => $plugin_html,
+			'section'     => 'aifirstsaas_health',
+			'priority'    => 10,
+		)
+	) );
+
+	// --- 2. Template overrides ----------------------------------------------
+	$lines = array();
+	foreach ( aifirstsaas_expected_overrides() as $file ) {
+		$in_sub  = file_exists( $theme_dir . '/aifirst/' . $file );
+		$at_root = file_exists( $theme_dir . '/' . $file );
+
+		if ( $in_sub && ! $at_root ) {
+			$lines[] = '<span style="color:#16a34a">&#10003;</span> ' . esc_html( $file );
+		} elseif ( $at_root ) {
+			$lines[] = '<span style="color:#dc2626">&#10007;</span> ' . esc_html( $file )
+				. ' <em>' . esc_html__( '(at root — not loaded!)', 'aifirstsaas' ) . '</em>';
+		} else {
+			$lines[] = '<span style="color:#a3a3a3">&mdash;</span> ' . esc_html( $file )
+				. ' <em>' . esc_html__( '(missing)', 'aifirstsaas' ) . '</em>';
+		}
+	}
+
+	$wp_customize->add_setting( 'aifirstsaas_health_templates', array(
+		'default'           => '',
+		'sanitize_callback' => 'sanitize_text_field',
+	) );
+	$wp_customize->add_control( new AIFirstSaaS_Health_Control(
+		$wp_customize,
+		'aifirstsaas_health_templates',
+		array(
+			'label'       => __( 'Template Overrides (aifirst/)', 'aifirstsaas' ),
+			'description' => '<ul style="margin:4px 0 0;list-style:none;padding:0">'
+				. '<li>' . implode( '</li><li>', $lines ) . '</li></ul>',
+			'section'     => 'aifirstsaas_health',
+			'priority'    => 20,
+		)
+	) );
+
+	// --- 3. Version compatibility -------------------------------------------
+	$compat_warnings = aifirstsaas_check_template_compat();
+	if ( ! $plugin_active ) {
+		$compat_html = '<span style="color:#a3a3a3">&mdash;</span> '
+			. esc_html__( 'Cannot check (plugin not active)', 'aifirstsaas' );
+	} elseif ( empty( $compat_warnings ) ) {
+		$compat_html = '<span style="color:#16a34a">&#10003;</span> '
+			. esc_html__( 'All templates compatible', 'aifirstsaas' );
+	} else {
+		$compat_html = '<span style="color:#dc2626">&#10007;</span> '
+			. esc_html( implode( '; ', $compat_warnings ) );
+	}
+
+	$wp_customize->add_setting( 'aifirstsaas_health_compat', array(
+		'default'           => '',
+		'sanitize_callback' => 'sanitize_text_field',
+	) );
+	$wp_customize->add_control( new AIFirstSaaS_Health_Control(
+		$wp_customize,
+		'aifirstsaas_health_compat',
+		array(
+			'label'       => __( 'Version Compatibility', 'aifirstsaas' ),
+			'description' => $compat_html,
+			'section'     => 'aifirstsaas_health',
+			'priority'    => 30,
+		)
+	) );
+}
+add_action( 'customize_register', 'aifirstsaas_customizer_health' );

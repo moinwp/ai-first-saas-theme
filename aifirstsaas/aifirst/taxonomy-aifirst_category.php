@@ -2,6 +2,9 @@
 /**
  * Category taxonomy archive template.
  *
+ * Compatible with: aifirstsaas-directory >= 0.8.3, < 1.0.0
+ * Theme version:   1.4.0
+ *
  * Renders the aifirst_category taxonomy pages with proper heading
  * hierarchy, Category Intelligence, tool listing, and FAQ (B4).
  *
