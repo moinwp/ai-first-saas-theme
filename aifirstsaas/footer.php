@@ -2,8 +2,8 @@
 /**
  * Footer template.
  *
- * Newsletter block, four-column links grid, bottom row (copyright +
- * socials). Closes <main>, <body>, <html>.
+ * Newsletter block, five-column links grid, "Follow Us" social nav,
+ * bottom row (copyright + socials). Closes <main>, <body>, <html>.
  *
  * @package AIFirstSaaS
  * @since   1.0.0
@@ -76,6 +76,23 @@ defined( 'ABSPATH' ) || exit;
 				) ); ?>
 			</div>
 		</div>
+
+		<?php $follow = aifirstsaas_follow_links(); ?>
+		<?php if ( $follow ) : ?>
+		<nav class="aifirst-follow" aria-label="<?php esc_attr_e( 'Follow us on social media', 'aifirstsaas' ); ?>">
+			<h2 class="aifirst-follow__title"><?php esc_html_e( 'Follow Us', 'aifirstsaas' ); ?></h2>
+			<ul class="aifirst-follow__list">
+				<?php foreach ( $follow as $f ) : ?>
+				<li>
+					<a class="aifirst-follow__link" href="<?php echo esc_url( $f['url'] ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( $f['aria'] ); ?>">
+						<span class="aifirst-follow__icon"><?php echo $f['svg']; // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+						<span class="aifirst-follow__label"><?php echo esc_html( $f['label'] ); ?></span>
+					</a>
+				</li>
+				<?php endforeach; ?>
+			</ul>
+		</nav>
+		<?php endif; ?>
 
 		<div class="aifirst-footer-bottom">
 			<div class="aifirst-copyright">

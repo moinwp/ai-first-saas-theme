@@ -1,6 +1,6 @@
 # AI First SaaS — theme notes
 
-Version 1.1.0. Pairs with `aifirstsaas-directory` plugin v0.8.3.
+Version 1.3.0. Pairs with `aifirstsaas-directory` plugin v0.8.3.
 
 ## What this theme ships
 
@@ -222,12 +222,58 @@ values render nothing). The plugin session needs to register and populate:
   BreadcrumbList schema plugin-side. Theme breadcrumb HTML is in place
   as a fallback anchor.
 
+## Social media footer block (v1.3.0)
+
+New "Follow Us" social nav section in the footer, between the links grid
+and the bottom bar.
+
+### Content
+
+Four social links with inline SVG icons and visible text labels:
+
+| Link           | Label     | Default URL                                          |
+|----------------|-----------|------------------------------------------------------|
+| Facebook Page  | Page      | https://www.facebook.com/AIFirstSaaS                 |
+| Facebook Group | Community | https://www.facebook.com/groups/aifirstsaas          |
+| Instagram      | Instagram | https://www.instagram.com/aifirstsaas/               |
+| YouTube        | YouTube   | https://www.youtube.com/@AIFirstSaaS                 |
+
+The Facebook Page and Group are visually distinguished: different SVG
+icons (standard "f" logo vs. group-of-people icon) and distinct labels
+("Page" vs. "Community").
+
+### Customizer settings
+
+All seven social URLs (the four new ones + existing X, GitHub, RSS) are
+now editable under Appearance > Customize > Social Links. Each setting
+uses `esc_url_raw` sanitization and falls back to the hardcoded default.
+
+### functions.php additions
+
+- `aifirstsaas_social_svgs()` — central SVG icon registry keyed by slug.
+- `aifirstsaas_follow_links()` — returns the four "Follow Us" links with
+  `key`, `label`, `aria`, `url`, `svg` per entry.
+- `aifirstsaas_customizer_social()` — registers Customizer section and
+  seven URL controls. Hooked to `customize_register`.
+- `aifirstsaas_social_links()` — refactored to read from Customizer via
+  `get_theme_mod()` with hardcoded fallback defaults.
+
+### footer.php
+
+New `<nav class="aifirst-follow">` block with `<ul>` list of link cards.
+Each card: icon (28×28 SVG) + visible label. 48px minimum touch target.
+
+### CSS additions
+
+`.aifirst-follow`, `.aifirst-follow__title`, `.aifirst-follow__list`,
+`.aifirst-follow__link`, `.aifirst-follow__icon`, `.aifirst-follow__label`.
+Flexbox layout, centered, responsive wrap. Hover state matches existing
+`.aifirst-social` (accent color + border). 48×48px minimum link area.
+
 ## Deferred
 
 - Translation `.pot` is not included (text-domain is loaded; add a
   `languages/` POT later with WP-CLI).
-- Customizer controls for social links and the footer tagline — hard-coded
-  for v1.0.0; move to Customizer when they need per-site editing.
 - `comments.php` — only reached by `index.php`/`page.php` when comments
   are open on a post; WP's default renders. Bespoke theming can be
   added when the blog gains traction.

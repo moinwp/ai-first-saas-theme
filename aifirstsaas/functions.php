@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AIFIRSTSAAS_THEME_VERSION', '1.2.1' );
+define( 'AIFIRSTSAAS_THEME_VERSION', '1.3.0' );
 
 if ( ! function_exists( 'aifirstsaas_setup' ) ) {
 	/**
@@ -200,31 +200,168 @@ function aifirstsaas_default_primary_nav() {
 }
 
 /**
- * Social links for the footer bottom row. SVG inline so the icons
- * inherit currentColor. Add/remove entries in Customizer later.
+ * Social link SVG icons — keyed by slug.
+ *
+ * @since 1.3.0
+ * @return array<string,string>
+ */
+function aifirstsaas_social_svgs() {
+	return array(
+		'x'              => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231L18.244 2.25Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/></svg>',
+		'github'         => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5C5.73.5.98 5.24.98 11.52c0 4.86 3.15 8.98 7.52 10.44.55.1.75-.24.75-.53v-1.85c-3.06.67-3.71-1.47-3.71-1.47-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.24.93.1-.72.39-1.21.71-1.49-2.44-.28-5.01-1.22-5.01-5.45 0-1.21.43-2.19 1.14-2.96-.11-.28-.49-1.41.11-2.94 0 0 .94-.3 3.07 1.13.89-.25 1.85-.37 2.8-.37s1.91.13 2.8.37c2.13-1.43 3.07-1.13 3.07-1.13.6 1.53.22 2.66.11 2.94.71.77 1.14 1.75 1.14 2.96 0 4.24-2.58 5.17-5.03 5.44.4.34.76 1.02.76 2.06v3.05c0 .3.2.65.76.53 4.37-1.46 7.52-5.58 7.52-10.44C23.02 5.24 18.27.5 12 .5Z"/></svg>',
+		'rss'            => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.18 15.64a2.18 2.18 0 1 1 0 4.36 2.18 2.18 0 0 1 0-4.36ZM4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44Zm0 5.66A9.9 9.9 0 0 1 13.9 20h-2.83A7.07 7.07 0 0 0 4 12.93V10.1Z"/></svg>',
+		'facebook'       => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047v-2.66c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073Z"/></svg>',
+		'facebook-group' => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.5 6a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Zm5 2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM2.5 8a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0Zm3.496 5.002C6.546 11.839 7.916 11 9.5 11h7c1.584 0 2.954.839 3.504 2.002C20.554 14.166 21 15.541 21 17v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-1c0-1.459.446-2.834.996-3.998ZM22 13c.364 0 .706.063 1.03.174C23.656 14.21 24 15.472 24 17v1a1 1 0 0 1-1 1h-1.5v-1c0-1.788-.538-3.432-1.337-4.71A3.014 3.014 0 0 1 22 13ZM2 13c.593 0 1.144.106 1.587.29C2.788 14.568 2.25 16.212 2.25 18v1H1a1 1 0 0 1-1-1v-1c0-1.528.344-2.79.97-3.826A3.086 3.086 0 0 1 2 13Z"/></svg>',
+		'instagram'      => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.17.054 1.97.24 2.428.403a4.088 4.088 0 0 1 1.513.986c.464.464.77.934.986 1.513.163.458.35 1.258.403 2.428.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.054 1.17-.24 1.97-.403 2.428a4.088 4.088 0 0 1-.986 1.513 4.088 4.088 0 0 1-1.513.986c-.458.163-1.258.35-2.428.403-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.17-.054-1.97-.24-2.428-.403a4.088 4.088 0 0 1-1.513-.986 4.088 4.088 0 0 1-.986-1.513c-.163-.458-.35-1.258-.403-2.428C2.175 15.584 2.163 15.204 2.163 12s.012-3.584.07-4.85c.054-1.17.24-1.97.403-2.428a4.088 4.088 0 0 1 .986-1.513A4.088 4.088 0 0 1 5.135 2.223c.458-.163 1.258-.35 2.428-.403C8.829 2.175 9.209 2.163 12 2.163ZM12 0C8.741 0 8.333.014 7.053.072 5.775.13 4.902.333 4.14.63a5.876 5.876 0 0 0-2.126 1.384A5.876 5.876 0 0 0 .63 4.14C.333 4.902.13 5.775.072 7.053.014 8.333 0 8.741 0 12s.014 3.667.072 4.947c.058 1.278.261 2.15.558 2.913a5.876 5.876 0 0 0 1.384 2.126A5.876 5.876 0 0 0 4.14 23.37c.763.297 1.635.5 2.913.558C8.333 23.986 8.741 24 12 24s3.667-.014 4.947-.072c1.278-.058 2.15-.261 2.913-.558a6.129 6.129 0 0 0 3.51-3.51c.297-.763.5-1.635.558-2.913C23.986 15.667 24 15.259 24 12s-.014-3.667-.072-4.947c-.058-1.278-.261-2.15-.558-2.913a5.876 5.876 0 0 0-1.384-2.126A5.876 5.876 0 0 0 19.86.63C19.098.333 18.225.13 16.947.072 15.667.014 15.259 0 12 0Zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881Z"/></svg>',
+		'youtube'        => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.546 12 3.546 12 3.546s-7.505 0-9.377.504A3.016 3.016 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.504 9.376.504 9.376.504s7.505 0 9.377-.504a3.016 3.016 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814ZM9.545 15.568V8.432L15.818 12l-6.273 3.568Z"/></svg>',
+	);
+}
+
+/**
+ * Social links for the footer bottom row (X, GitHub, RSS).
+ *
+ * Reads URLs from the Customizer; falls back to hardcoded defaults.
  *
  * @since 1.0.0
+ * @since 1.3.0 Reads from Customizer.
  * @return array<int,array{label:string,url:string,svg:string}>
  */
 function aifirstsaas_social_links() {
-	return array(
+	$svgs = aifirstsaas_social_svgs();
+
+	$links = array(
 		array(
-			'label' => 'X',
-			'url'   => 'https://x.com/aifirstsaas',
-			'svg'   => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231L18.244 2.25Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/></svg>',
+			'label' => __( 'AI First SaaS on X', 'aifirstsaas' ),
+			'url'   => get_theme_mod( 'aifirstsaas_social_x', 'https://x.com/aifirstsaas' ),
+			'svg'   => $svgs['x'],
 		),
 		array(
-			'label' => 'GitHub',
-			'url'   => 'https://github.com/aifirstsaas',
-			'svg'   => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5C5.73.5.98 5.24.98 11.52c0 4.86 3.15 8.98 7.52 10.44.55.1.75-.24.75-.53v-1.85c-3.06.67-3.71-1.47-3.71-1.47-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.24.93.1-.72.39-1.21.71-1.49-2.44-.28-5.01-1.22-5.01-5.45 0-1.21.43-2.19 1.14-2.96-.11-.28-.49-1.41.11-2.94 0 0 .94-.3 3.07 1.13.89-.25 1.85-.37 2.8-.37s1.91.13 2.8.37c2.13-1.43 3.07-1.13 3.07-1.13.6 1.53.22 2.66.11 2.94.71.77 1.14 1.75 1.14 2.96 0 4.24-2.58 5.17-5.03 5.44.4.34.76 1.02.76 2.06v3.05c0 .3.2.65.76.53 4.37-1.46 7.52-5.58 7.52-10.44C23.02 5.24 18.27.5 12 .5Z"/></svg>',
+			'label' => __( 'AI First SaaS on GitHub', 'aifirstsaas' ),
+			'url'   => get_theme_mod( 'aifirstsaas_social_github', 'https://github.com/aifirstsaas' ),
+			'svg'   => $svgs['github'],
 		),
 		array(
-			'label' => 'RSS',
-			'url'   => home_url( '/feed/' ),
-			'svg'   => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.18 15.64a2.18 2.18 0 1 1 0 4.36 2.18 2.18 0 0 1 0-4.36ZM4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44Zm0 5.66A9.9 9.9 0 0 1 13.9 20h-2.83A7.07 7.07 0 0 0 4 12.93V10.1Z"/></svg>',
+			'label' => __( 'RSS Feed', 'aifirstsaas' ),
+			'url'   => get_theme_mod( 'aifirstsaas_social_rss', home_url( '/feed/' ) ),
+			'svg'   => $svgs['rss'],
 		),
 	);
+
+	return array_filter( $links, function ( $link ) {
+		return ! empty( $link['url'] );
+	} );
 }
+
+/**
+ * "Follow us" social links for the footer social nav block.
+ *
+ * Returns the four primary social channels with visible labels.
+ * Reads URLs from the Customizer; falls back to hardcoded defaults.
+ *
+ * @since 1.3.0
+ * @return array<int,array{key:string,label:string,aria:string,url:string,svg:string}>
+ */
+function aifirstsaas_follow_links() {
+	$svgs = aifirstsaas_social_svgs();
+
+	$links = array(
+		array(
+			'key'   => 'fb-page',
+			'label' => __( 'Page', 'aifirstsaas' ),
+			'aria'  => __( 'AI First SaaS on Facebook', 'aifirstsaas' ),
+			'url'   => get_theme_mod( 'aifirstsaas_social_facebook', 'https://www.facebook.com/AIFirstSaaS' ),
+			'svg'   => $svgs['facebook'],
+		),
+		array(
+			'key'   => 'fb-group',
+			'label' => __( 'Community', 'aifirstsaas' ),
+			'aria'  => __( 'AI First SaaS Facebook Community', 'aifirstsaas' ),
+			'url'   => get_theme_mod( 'aifirstsaas_social_facebook_group', 'https://www.facebook.com/groups/aifirstsaas' ),
+			'svg'   => $svgs['facebook-group'],
+		),
+		array(
+			'key'   => 'instagram',
+			'label' => __( 'Instagram', 'aifirstsaas' ),
+			'aria'  => __( 'AI First SaaS on Instagram', 'aifirstsaas' ),
+			'url'   => get_theme_mod( 'aifirstsaas_social_instagram', 'https://www.instagram.com/aifirstsaas/' ),
+			'svg'   => $svgs['instagram'],
+		),
+		array(
+			'key'   => 'youtube',
+			'label' => __( 'YouTube', 'aifirstsaas' ),
+			'aria'  => __( 'AI First SaaS on YouTube', 'aifirstsaas' ),
+			'url'   => get_theme_mod( 'aifirstsaas_social_youtube', 'https://www.youtube.com/@AIFirstSaaS' ),
+			'svg'   => $svgs['youtube'],
+		),
+	);
+
+	return array_filter( $links, function ( $link ) {
+		return ! empty( $link['url'] );
+	} );
+}
+
+/**
+ * Register Customizer settings for social links.
+ *
+ * Appearance > Customize > Social Links.
+ *
+ * @since 1.3.0
+ * @param WP_Customize_Manager $wp_customize Customizer instance.
+ * @return void
+ */
+function aifirstsaas_customizer_social( $wp_customize ) {
+	$wp_customize->add_section( 'aifirstsaas_social', array(
+		'title'    => __( 'Social Links', 'aifirstsaas' ),
+		'priority' => 160,
+	) );
+
+	$fields = array(
+		'aifirstsaas_social_facebook'       => array(
+			'label'   => __( 'Facebook Page URL', 'aifirstsaas' ),
+			'default' => 'https://www.facebook.com/AIFirstSaaS',
+		),
+		'aifirstsaas_social_facebook_group' => array(
+			'label'   => __( 'Facebook Group URL', 'aifirstsaas' ),
+			'default' => 'https://www.facebook.com/groups/aifirstsaas',
+		),
+		'aifirstsaas_social_instagram'      => array(
+			'label'   => __( 'Instagram URL', 'aifirstsaas' ),
+			'default' => 'https://www.instagram.com/aifirstsaas/',
+		),
+		'aifirstsaas_social_youtube'        => array(
+			'label'   => __( 'YouTube URL', 'aifirstsaas' ),
+			'default' => 'https://www.youtube.com/@AIFirstSaaS',
+		),
+		'aifirstsaas_social_x'              => array(
+			'label'   => __( 'X (Twitter) URL', 'aifirstsaas' ),
+			'default' => 'https://x.com/aifirstsaas',
+		),
+		'aifirstsaas_social_github'         => array(
+			'label'   => __( 'GitHub URL', 'aifirstsaas' ),
+			'default' => 'https://github.com/aifirstsaas',
+		),
+		'aifirstsaas_social_rss'            => array(
+			'label'   => __( 'RSS Feed URL', 'aifirstsaas' ),
+			'default' => home_url( '/feed/' ),
+		),
+	);
+
+	$priority = 10;
+	foreach ( $fields as $id => $field ) {
+		$wp_customize->add_setting( $id, array(
+			'default'           => $field['default'],
+			'sanitize_callback' => 'esc_url_raw',
+		) );
+		$wp_customize->add_control( $id, array(
+			'label'    => $field['label'],
+			'section'  => 'aifirstsaas_social',
+			'type'     => 'url',
+			'priority' => $priority,
+		) );
+		$priority += 10;
+	}
+}
+add_action( 'customize_register', 'aifirstsaas_customizer_social' );
 
 /**
  * Stacked-cards logo mark (SVG). Uses CSS custom properties for fills
